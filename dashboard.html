@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dipity Studio</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm front-desk tool for a busy studio owner; friendly, never cluttered
+   IDEA: the studio's day sheet: who is at which table, what message goes out next
+   PICTURE: today's hanging-time timeline with guest chips, next to the week's fill bars
+   COLOUR and TYPE: milk white or grape night, aqua and bubblegum as status colours; Fredoka numbers, DM Sans text
+   LAYOUT: top bar, tab row, two-column day view; bookings table, follow-up queue, settings, integration */
+:root{color-scheme:light dark;--bg:light-dark(#fbf6fa,#140d18);--card:light-dark(#ffffff,#1f1625);--ink:light-dark(#2a1633,#f6e9f5);--mut:light-dark(#7d6283,#b49cba);--line:light-dark(#f0e2ee,#33253b);--soft:light-dark(#fbf1f8,#271c2e);--aq:#3fd3dc;--pk:#ff6fbf;--gr:#9b3fb0;--ok:#1fae7a;--bad:#e0476b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'DM Sans',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,'DM Sans',sans-serif;font-weight:600;margin:0;line-height:1.1;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--aq);outline-offset:2px}
+a{color:inherit}
+.top{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:12px max(3vw,14px);background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+.mark{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--aq),var(--pk));display:grid;place-items:center;color:#fff;font:700 22px Fredoka}
+.top .who{flex:1;line-height:1.2}.top .who b{font:600 18px Fredoka}.top .who small{display:block;color:var(--mut);font-size:13px}
+.ib{min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:500}
+.ib.pk{background:linear-gradient(135deg,#ff6fbf,#c03ad0);color:#fff;border:0}
+.tabs{display:flex;gap:4px;padding:12px max(3vw,14px) 0;overflow-x:auto}
+.tabs a{flex:none;padding:10px 16px;border-radius:99px;text-decoration:none;font-weight:500;color:var(--mut)}
+.tabs a.on{background:var(--ink);color:var(--bg)}
+.tabs a .n{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;margin-left:6px;border-radius:99px;background:var(--pk);color:#fff;font-size:12px}
+main{padding:20px max(3vw,14px) 60px;max-width:1400px;margin:0 auto}
+.view{display:none}.view.on{display:block}
+.hello{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-bottom:18px}
+.hello h1{font-size:clamp(30px,4vw,44px)}.hello p{margin:4px 0 0;color:var(--mut)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.stat{padding:16px 18px;border-radius:22px;background:var(--card);border:1px solid var(--line)}
+.stat small{color:var(--mut);font-size:13px}.stat b{display:block;font:600 34px/1.1 Fredoka;margin-top:4px;white-space:nowrap}.stat span{font-size:13px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
+.card{padding:20px;border-radius:24px;background:var(--card);border:1px solid var(--line)}
+.card h2{font-size:21px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.card h2 small{font:400 14px 'DM Sans';color:var(--mut)}
+.tl{display:grid;gap:10px}
+.slot{display:grid;grid-template-columns:70px minmax(0,1fr);gap:14px}
+.slot .tm{font:600 22px Fredoka;padding-top:10px;white-space:nowrap}
+.bk{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:14px;border-radius:18px;background:var(--soft);border-left:5px solid var(--c,#3fd3dc);cursor:pointer}
+.bk .main{flex:1 1 220px}.bk .main b{font:600 17px Fredoka}.bk .main div{font-size:14px;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chips span{padding:3px 10px;border-radius:99px;background:var(--card);font-size:13px;color:var(--ink);border:1px solid var(--line)}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.sb{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:14px;font-weight:500;text-decoration:none;display:inline-flex;align-items:center}
+.sb.ok{background:var(--ok);color:#fff;border:0}.sb.bad{color:var(--bad)}.sb.wa{background:#25d366;color:#fff;border:0}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.p-confirmed{background:#dff7f9;color:#0e7c84}.p-arrived{background:#dcf6ea;color:#11734f}.p-noshow{background:#ffe3e9;color:#b02447}.p-cancelled{background:#eee;color:#666}
+.empty{padding:30px;text-align:center;color:var(--mut);border:2px dashed var(--line);border-radius:18px}
+.days{display:grid;gap:10px}
+.day{display:grid;grid-template-columns:92px minmax(0,1fr) 72px;gap:10px;align-items:center;font-size:14px}
+.day .bar{height:14px;border-radius:9px;background:var(--soft);overflow:hidden}.day .bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--aq),var(--pk))}
+.day .n{text-align:right;color:var(--mut);white-space:nowrap}
+.msg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:12px 0;border-top:1px solid var(--line);font-size:14px;align-items:center}
+.msg:first-of-type{border-top:0}.msg b{font-weight:600}.msg p{grid-column:1/-1;margin:0;padding:10px 12px;border-radius:14px 14px 14px 4px;background:light-dark(#e9fbe9,#1c3324);color:var(--ink)}
+.msg .when{color:var(--mut);white-space:nowrap;font-size:13px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.filters input,.filters select{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:16px}
+.filters input{flex:1 1 220px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mut);font-weight:500;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--soft)}
+td.r,th.r{text-align:right;white-space:nowrap}td.nw{white-space:nowrap}
+.seg{display:inline-flex;padding:4px;border-radius:99px;background:var(--soft);gap:4px}
+.seg button{min-height:40px;padding:0 16px;border-radius:99px;border:0;background:transparent;cursor:pointer;font-weight:500}.seg button.on{background:var(--card);box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.rule{padding:16px;border-radius:20px;background:var(--soft)}
+.rule header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}.rule header b{font:600 17px Fredoka}.rule header small{display:block;color:var(--mut);font-size:13px}
+.rule textarea{width:100%;min-height:96px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:15px;resize:vertical}
+.rule .pv{margin-top:8px;padding:10px 12px;border-radius:14px 14px 14px 4px;background:light-dark(#e9fbe9,#1c3324);font-size:14px}
+.tog{position:relative;width:52px;height:30px;flex:none}.tog input{position:absolute;opacity:0;inset:0;cursor:pointer;z-index:1}.tog i{position:absolute;inset:0;border-radius:99px;background:var(--line);transition:.2s}.tog i::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 4px rgba(0,0,0,.2)}.tog input:checked+i{background:var(--pk)}.tog input:checked+i::after{left:25px}.tog input:focus-visible+i{outline:3px solid var(--aq)}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.fld label{display:block;font-size:13px;color:var(--mut);margin-bottom:6px}
+.fld input,.fld select{width:100%;min-height:46px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:16px}
+.wd{display:flex;flex-wrap:wrap;gap:6px}.wd label{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:99px;background:var(--soft);cursor:pointer;font-size:15px;color:var(--ink);margin:0}.wd input{accent-color:var(--pk);width:18px;height:18px}
+.capg{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:8px 12px;align-items:center;font-size:15px}
+.capg input{min-height:42px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 10px;font-size:16px;width:100%}
+.tagx{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 12px;border-radius:99px;background:var(--soft);font-size:14px;margin:4px 4px 0 0}.tagx button{width:28px;height:28px;border-radius:50%;border:0;background:var(--card);cursor:pointer}
+.paths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.path{padding:22px;border-radius:24px;background:var(--card);border:1px solid var(--line)}
+.path h3{font-size:22px;margin-bottom:8px}.path p{margin:0 0 10px;color:var(--mut)}
+pre{margin:12px 0 0;padding:14px;border-radius:14px;background:#1d1322;color:#ffd5ee;font:13px/1.6 ui-monospace,Consolas,monospace;overflow-x:auto;white-space:pre}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.cmp div{padding:16px;border-radius:18px;background:var(--soft)}.cmp b{display:block;font:600 36px/1 Fredoka}.cmp small{color:var(--mut)}
+.mock{margin-top:14px;padding:16px;border-radius:18px;border:1px dashed var(--line);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.mock img{width:96px;height:96px;border-radius:14px;object-fit:cover}.mock div{flex:1 1 160px}
+.drawer{position:fixed;inset:0;z-index:200;display:none;background:rgba(20,8,26,.45)}
+.drawer.on{display:block}
+.drawer .pn{position:absolute;top:0;right:0;bottom:0;width:min(480px,100%);background:var(--card);padding:22px;overflow:auto;animation:slide .35s cubic-bezier(.2,1,.3,1)}
+@keyframes slide{from{transform:translateX(40px);opacity:0}}
+.kv{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px 12px;font-size:15px;margin:16px 0}.kv span{color:var(--mut)}
+.hist{display:grid;gap:8px;margin-top:10px}.hist div{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px;font-size:14px}.hist i{width:10px;height:10px;border-radius:50%;margin-top:6px;background:var(--line)}.hist i.s{background:var(--ok)}.hist small{color:var(--mut);display:block}
+.note{font-size:13px;color:var(--mut);margin-top:12px}
+.toast{position:fixed;left:50%;bottom:24px;translate:-50% 20px;z-index:300;padding:12px 20px;border-radius:99px;background:var(--ink);color:var(--bg);opacity:0;transition:.3s;pointer-events:none}.toast.on{opacity:1;translate:-50% 0}
+@media(max-width:1000px){.grid,.rules,.paths{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.top .ib span{display:none}.form,.cmp{grid-template-columns:minmax(0,1fr)}.slot{grid-template-columns:minmax(0,1fr);gap:4px}.slot .tm{padding:0;font-size:18px}.stat b{font-size:28px}
+table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script>try{const t=localStorage.getItem('dipity-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<div class="top">
+  <div class="mark" aria-hidden="true">d</div>
+  <div class="who"><b>Dipity Studio</b><small id="clock"></small></div>
+  <button class="ib pk" data-new>+ <span>New booking</span></button>
+  <a class="ib" href="index.html"><span>Website</span> ↗</a>
+  <button class="ib" id="theme" aria-label="Switch light or dark mode">◐</button>
+</div>
+<nav class="tabs" aria-label="Sections"><a href="#today">Today</a><a href="#bookings">Bookings</a><a href="#follow-ups">Follow-ups<span class="n" id="dueN" hidden></span></a><a href="#studio-settings">Studio settings</a><a href="#connect">Connect your site</a></nav>
+<main>
+  <section class="view" id="v-today">
+    <div class="hello"><div><h1 id="greet">Morning, Abigail</h1><p id="sub"></p></div><button class="ib" data-new>+ Walk-in or phone booking</button></div>
+    <div class="stats" id="stats"></div>
+    <div class="grid">
+      <div class="card"><h2><span id="tdh">Today at the studio</span> <small id="tdate"></small></h2><div class="tl" id="tl"></div></div>
+      <div style="display:grid;gap:18px">
+        <div class="card"><h2>Next 7 days</h2><div class="days" id="days"></div></div>
+        <div class="card"><h2>Going out next <small id="modeL"></small></h2><div id="next"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-bookings">
+    <div class="hello"><div><h1>Bookings</h1><p>Every booking from the website, your Shopify shop, WhatsApp and walk-ins, in one list.</p></div></div>
+    <div class="filters"><input id="q" type="search" placeholder="Search a name, number or ref" aria-label="Search bookings"><select id="fx" aria-label="Experience"></select><select id="fs" aria-label="Status"><option value="">All statuses</option><option value="confirmed">Confirmed</option><option value="arrived">Arrived</option><option value="noshow">No-show</option><option value="cancelled">Cancelled</option></select><select id="fr" aria-label="Range"><option value="up">Upcoming</option><option value="past">Past</option><option value="all">All dates</option></select></div>
+    <div class="card" style="padding:8px 12px"><table class="stack"><thead><tr><th>When</th><th>Experience</th><th>Guests</th><th>Booked by</th><th>Source</th><th>Status</th><th class="r">Total</th></tr></thead><tbody id="rows"></tbody></table></div>
+  </section>
+
+  <section class="view" id="v-follow-ups">
+    <div class="hello"><div><h1>Follow-ups</h1><p>Every booking gets the right message at the right time, without you typing a thing.</p></div>
+      <div class="seg" role="group" aria-label="Sending mode"><button data-mode="auto">Send automatically</button><button data-mode="tap">One-tap send</button></div></div>
+    <p class="note" id="modeNote" style="margin:-6px 0 16px"></p>
+    <div class="grid">
+      <div class="card"><h2>Message rules <small>Tap a message to edit it</small></h2><div class="rules" id="rules"></div><p class="note">Words in curly brackets fill in by themselves: {first} parent's first name, {kids} the children's names, {exp}, {day}, {time}, {ref}, {link} booking link, {review} Google review link.</p></div>
+      <div style="display:grid;gap:18px"><div class="card"><h2>Due now</h2><div id="due"></div></div><div class="card"><h2>Recently sent</h2><div id="sent"></div></div></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-studio-settings">
+    <div class="hello"><div><h1>Studio settings</h1><p>Changes apply to the booking calendar straight away.</p></div></div>
+    <div class="form">
+      <div class="card"><h2>Open days</h2><div class="wd" id="wd"></div><h2 style="margin-top:22px">Closed dates</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><input type="date" id="cd" class="ib" aria-label="Date to close"><button class="ib" id="cdAdd">Close this day</button></div><div id="cds" style="margin-top:8px"></div></div>
+      <div class="card"><h2>Spots per time slot</h2><div class="capg" id="caps"></div><p class="note">Sensory sessions and Comfort Corner bookings share one therapist, so they never double-book.</p></div>
+      <div class="card"><h2>Links in messages</h2><div class="fld"><label for="rv">Google review link</label><input id="rv"></div><div class="fld" style="margin-top:12px"><label for="lk">Booking link</label><input id="lk"></div></div>
+      <div class="card"><h2>Demo data</h2><p style="margin:0 0 12px;color:var(--mut)">The bookings here are sample bookings for this demo. Bookings you make on the website show up here too.</p><button class="ib" id="reset">Reset sample data</button></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-connect">
+    <div class="hello"><div><h1>Connect your site</h1><p>Use the new website, or keep your Shopify store and add booking to it with one line.</p></div></div>
+    <div class="paths">
+      <div class="path"><h3>Option 1: the new website</h3><p>Booking, the Slime Lab, the Comfort Corner and the shop links are all built in. Products and checkout keep running on Shopify, so nothing changes for orders or payouts.</p><a class="ib pk" href="index.html">Open the website</a></div>
+      <div class="path"><h3>Option 2: keep dipityslimes.com</h3><p>Paste this into the Shopify theme (Online Store, Edit code, theme.liquid, just before the closing body tag). A Book button appears on every page, and any button can open a specific workshop.</p>
+<pre id="snip">&lt;script src="https://book.dipityslimes.com/dipity-book.js"
+        data-floating="Book a session"
+        data-source="shopify"&gt;&lt;/script&gt;
+
+&lt;!-- any button, on any page --&gt;
+&lt;button data-dipity-book="scratch"&gt;Book slime making&lt;/button&gt;</pre>
+        <button class="ib" id="copy" style="margin-top:10px">Copy code</button></div>
+    </div>
+    <div class="card" style="margin-top:16px"><h2>What changes on your Shopify store</h2>
+      <p style="margin:0;color:var(--mut)">Right now each date and time is its own product option, so the six ticket products carry hundreds of variants and need rebuilding every week. With this system each ticket keeps only its sizes. The booking system holds the dates, times and spots, and payment still goes through your Shopify checkout.</p>
+      <div class="cmp"><div><small>Ticket variants today</small><b>927</b><small>across 6 ticket products, dates added by hand</small></div><div><small>With the booking system</small><b>19</b><small>sizes only, set once</small></div></div>
+      <div class="mock"><img src="photos/make1.jpg" alt=""><div><b style="font:600 18px Fredoka">Slime Making (From Scratch) Workshop Ticket</b><div style="color:var(--mut);font-size:14px">How the button looks on a product page. Try it.</div></div><button class="ib pk" data-dipity-book="scratch">Book a time</button></div>
+    </div>
+  </section>
+</main>
+<div class="drawer" id="dr" role="dialog" aria-modal="true" aria-label="Booking details"><div class="pn" id="drp"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="dipity-book.js" data-source="walk-in"></script>
+<script>
+new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const B = window.DipityBook, E = B.esc, R = B.R;
+const COLR = { bar: '#3fd3dc', scratch: '#ff6fbf', design: '#9b3fb0', taba: '#ffb15c', sensory: '#6b7bff', combo: '#1fae7a' };
+const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 2200); };
+const S = () => B.load();
+const now = () => new Date();
+const ago = d => { const m = Math.round((now() - d) / 60000); if (m < 0) { const f = -m; return f < 60 ? 'in ' + f + ' min' : f < 1440 ? 'in ' + Math.round(f / 60) + ' h' : 'in ' + Math.round(f / 1440) + ' d'; } return m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
+const when = d => B.DAYS[d.getDay()].slice(0, 3) + ' ' + d.getDate() + ' ' + B.MON[d.getMonth()].slice(0, 3) + ', ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+const guestTxt = b => { const e = B.X(b.exp); return b.guests.map(g => `${E(g.name)} · ${E(e.opts[g.opt][0])}${e.base ? ' · ' + E(g.base) : ''}`); };
+const ST = { confirmed: 'Confirmed', arrived: 'Arrived', noshow: 'No-show', cancelled: 'Cancelled' };
+const SRC = { website: 'Website', shopify: 'Shopify', whatsapp: 'WhatsApp', 'walk-in': 'Walk-in' };
+
+/* routing */
+const VIEWS = ['today', 'bookings', 'follow-ups', 'studio-settings', 'connect'];
+function route() { const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'today'; $$('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + v)); $$('.tabs a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + v)); window.scrollTo(0, 0); }
+addEventListener('hashchange', route);
+
+/* today */
+function today() {
+  const s = S(), t = B.today(), tk = B.dkey(t), n = now();
+  const h = n.getHours(); $('#greet').textContent = (h < 12 ? 'Morning' : h < 17 ? 'Afternoon' : 'Evening') + ', Abigail';
+  const live = s.bookings.filter(b => b.status !== 'cancelled');
+  let dk = tk; for (let i = 0; i < 14 && !live.some(b => b.date === dk); i++) { const d = new Date(t); d.setDate(t.getDate() + i + 1); dk = B.dkey(d); }
+  if (!live.some(b => b.date === dk)) dk = tk;
+  const isT = dk === tk;
+  const tb = live.filter(b => b.date === dk).sort((a, b) => a.time.localeCompare(b.time));
+  const mon = new Date(t); mon.setDate(t.getDate() - (t.getDay() + 6) % 7); const sun = new Date(mon); sun.setDate(mon.getDate() + 6);
+  const wk = live.filter(b => { const d = B.pd(b.date); return d >= mon && d <= sun; });
+  const q = B.queue(); const wkSent = q.filter(x => x.sent && (n - new Date(x.sent)) < 7 * 864e5).length; const due = q.filter(x => !x.sent && x.due <= n).length;
+  const gN = tb.reduce((a, b) => a + b.guests.length, 0);
+  $('#sub').textContent = !tb.length ? 'No bookings yet today.' : isT ? `${tb.length} bookings and ${gN} guests today. First one at ${tb[0].time}.` : `The studio is closed today. Next up: ${B.longDay(dk)}, with ${tb.length} bookings and ${gN} guests.`;
+  $('#tdh').textContent = isT ? 'Today at the studio' : 'Next open day';
+  $('#tdate').textContent = B.longDay(dk);
+  $('#stats').innerHTML = [[isT ? 'Bookings today' : 'Bookings ' + i0(B.pd(dk)), tb.length, tb.filter(b => b.status === 'arrived').length + ' checked in'], [isT ? 'Guests today' : 'Guests ' + i0(B.pd(dk)), gN, 'kids and grown-ups'], ['Booked this week', R(wk.reduce((a, b) => a + b.total, 0)), wk.length + ' bookings, Mon to Sun'], ['Messages sent', wkSent, due ? due + ' waiting for you' : 'last 7 days, all on time']].map(x => `<div class="stat"><small>${x[0]}</small><b>${x[1]}</b><span>${x[2]}</span></div>`).join('');
+  const bySlot = {}; tb.forEach(b => (bySlot[b.time] = bySlot[b.time] || []).push(b));
+  $('#tl').innerHTML = tb.length ? Object.keys(bySlot).sort().map(tm => `<div class="slot"><div class="tm">${tm}</div><div style="display:grid;gap:8px">${bySlot[tm].map(card).join('')}</div></div>`).join('') : '<div class="empty">Nothing booked today. Share your booking link on Instagram to fill the week.</div>';
+  const rows = []; for (let i = 0; i < 7; i++) { const d = new Date(t); d.setDate(t.getDate() + i); const k = B.dkey(d); const open = s.settings.open.includes(d.getDay()) && !s.settings.closed.includes(k); const bs = live.filter(b => b.date === k); rows.push({ d, open, g: bs.reduce((a, b) => a + b.guests.length, 0), n: bs.length }); }
+  const mx = Math.max(6, ...rows.map(r => r.g));
+  $('#days').innerHTML = rows.map(r => `<div class="day"><span>${i0(r.d)}</span>${r.open ? `<div class="bar"><i style="width:${r.g / mx * 100}%"></i></div><span class="n">${r.g} guests</span>` : '<div style="color:var(--mut)">Closed</div><span></span>'}</div>`).join('');
+  const nx = q.filter(x => !x.sent).slice(0, 5);
+  $('#modeL').textContent = s.settings.mode === 'auto' ? 'sending automatically' : 'one-tap send';
+  $('#next').innerHTML = nx.length ? nx.map(msgRow).join('') : '<div class="empty">No messages queued.</div>';
+  const dn = $('#dueN'); dn.hidden = !due; dn.textContent = due;
+}
+const i0 = d => B.DAYS[d.getDay()].slice(0, 3) + ' ' + d.getDate();
+function card(b) {
+  const e = B.X(b.exp); const past = B.slotDate(b) < now();
+  return `<div class="bk" style="--c:${COLR[b.exp]}" data-open="${b.id}"><div class="main"><b>${E(e.name)}</b> <span class="pill p-${b.status}">${ST[b.status]}</span><div>${E(b.parent)} · ${b.id} · ${R(b.total)}</div><div class="chips">${guestTxt(b).map(g => `<span>${g}</span>`).join('')}</div>${b.notes ? `<div style="margin-top:6px">Note: ${E(b.notes)}</div>` : ''}</div>
+  <div class="acts">${b.status === 'confirmed' && b.date === B.dkey(B.today()) ? `<button class="sb ok" data-st="arrived" data-id="${b.id}">Arrived</button>${past ? `<button class="sb bad" data-st="noshow" data-id="${b.id}">No-show</button>` : ''}` : ''}<a class="sb wa" href="${B.wa(b.phone, 'Hi ' + b.parent.split(' ')[0] + ', ')}" target="_blank" rel="noopener">WhatsApp</a></div></div>`;
+}
+function msgRow(x) {
+  const s = S(); const tap = s.settings.mode === 'tap'; const isDue = !x.sent && x.due <= now();
+  return `<div class="msg"><div><b>${E(x.a.name)}</b> to ${E(x.b.parent)}<div class="when">${x.sent ? 'Sent ' + ago(new Date(x.sent)) : isDue ? 'Due ' + ago(x.due) : (tap ? 'Ready ' : 'Sends ') + ago(x.due)}</div></div>
+  ${!x.sent && (tap || isDue) ? `<a class="sb wa" href="${B.wa(x.b.phone, x.text)}" target="_blank" rel="noopener" data-send="${x.b.id}|${x.a.k}">Send</a>` : ''}<p>${E(x.text)}</p></div>`;
+}
+
+/* bookings */
+function bookings() {
+  const s = S(), q = $('#q').value.trim().toLowerCase(), fx = $('#fx').value, fs = $('#fs').value, fr = $('#fr').value, t0 = B.today();
+  let l = s.bookings.filter(b => (!fx || b.exp === fx) && (!fs || b.status === fs) && (fr === 'all' || (fr === 'up' ? B.pd(b.date) >= t0 : B.pd(b.date) < t0)) && (!q || [b.id, b.parent, b.phone, b.email, ...b.guests.map(g => g.name)].join(' ').toLowerCase().includes(q)));
+  l.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time) * (fr === 'past' ? -1 : 1));
+  $('#rows').innerHTML = l.length ? l.map(b => `<tr data-open="${b.id}"><td class="nw">${E(B.longDay(b.date).replace(/^(\w{3})\w*/, '$1'))}, ${b.time}</td><td><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${COLR[b.exp]};margin-right:6px"></span>${E(B.X(b.exp).name)}</td><td>${b.guests.map(g => E(g.name)).join(', ')}</td><td>${E(b.parent)}<div style="color:var(--mut);font-size:13px">${b.id}</div></td><td>${SRC[b.source] || E(b.source)}</td><td><span class="pill p-${b.status}">${ST[b.status]}</span></td><td class="r">${R(b.total)}</td></tr>`).join('') : '<tr><td colspan="7"><div class="empty">No bookings match.</div></td></tr>';
+}
+
+/* follow-ups */
+function follow() {
+  const s = S(), q = B.queue(), n = now();
+  $$('[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === s.settings.mode));
+  $('#modeNote').textContent = s.settings.mode === 'auto' ? 'Messages go out on their own through the WhatsApp Business platform. You just watch them tick over.' : 'No WhatsApp Business setup needed. When a message is due, tap Send: WhatsApp opens with the message typed out, and you press send.';
+  const sample = s.bookings.find(b => b.guests.length > 1) || s.bookings[0];
+  $('#rules').innerHTML = B.AUTO.map(a => { const c = s.settings.auto[a.k]; return `<div class="rule"><header><div><b>${a.name}</b><small>${a.when}</small></div><label class="tog"><input type="checkbox" data-rule="${a.k}" ${c.on ? 'checked' : ''} aria-label="Turn ${a.name} on or off"><i></i></label></header><textarea data-tpl="${a.k}" aria-label="${a.name} message">${E(c.t)}</textarea><div class="pv" data-pv="${a.k}">${E(B.fill(c.t, sample))}</div></div>`; }).join('');
+  const due = q.filter(x => !x.sent && x.due <= n);
+  $('#due').innerHTML = due.length ? due.map(msgRow).join('') : `<div class="empty">${s.settings.mode === 'auto' ? 'All caught up. Due messages send themselves.' : 'Nothing due right now.'}</div>`;
+  const sent = q.filter(x => x.sent).sort((a, b) => new Date(b.sent) - new Date(a.sent)).slice(0, 8);
+  $('#sent').innerHTML = sent.length ? sent.map(msgRow).join('') : '<div class="empty">Nothing sent yet.</div>';
+}
+
+/* settings */
+function settings() {
+  const s = S().settings;
+  $('#wd').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(d => `<label><input type="checkbox" data-wd="${d}" ${s.open.includes(d) ? 'checked' : ''}>${B.DAYS[d].slice(0, 3)}</label>`).join('');
+  $('#cds').innerHTML = s.closed.length ? s.closed.sort().map(k => `<span class="tagx">${E(B.longDay(k))}<button data-unclose="${k}" aria-label="Reopen ${E(B.longDay(k))}">×</button></span>`).join('') : '<span class="note">No closed dates.</span>';
+  $('#caps').innerHTML = B.EXP.map(e => `<label for="cap-${e.id}">${E(e.name)}</label><input id="cap-${e.id}" type="number" min="1" max="30" data-cap="${e.id}" value="${B.cap(e)}">`).join('');
+  $('#rv').value = s.review; $('#lk').value = s.link;
+}
+
+/* drawer */
+function drawer(id) {
+  const b = S().bookings.find(x => x.id === id); if (!b) return; const e = B.X(b.exp);
+  const hist = B.queue().filter(x => x.b.id === id);
+  $('#drp').innerHTML = `<div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><div><h2 style="font-size:26px">${E(b.parent)}</h2><div style="color:var(--mut)">${b.id} · booked ${ago(new Date(b.created))} via ${SRC[b.source] || E(b.source)}</div></div><button class="ib" data-x aria-label="Close">×</button></div>
+  <div class="kv"><span>Experience</span><b>${E(e.name)}</b><span>When</span><b>${E(B.longDay(b.date))}, ${b.time}</b><span>Guests</span><div>${guestTxt(b).join('<br>')}</div><span>Total</span><b>${R(b.total)}</b><span>WhatsApp</span><div>0${E(b.phone.slice(2))}</div>${b.email ? `<span>Email</span><div>${E(b.email)}</div>` : ''}${b.notes ? `<span>Notes</span><div>${E(b.notes)}</div>` : ''}<span>Status</span><div><span class="pill p-${b.status}">${ST[b.status]}</span>${b.moved ? ' moved ' + b.moved + 'x' : ''}</div><span>Updates</span><div>${b.consent ? 'Opted in' : 'Reminders only'}</div></div>
+  <div class="acts">${b.status !== 'cancelled' ? `<button class="sb ok" data-st="arrived" data-id="${b.id}">Arrived</button><button class="sb" data-move="${b.id}">Move</button><button class="sb bad" data-st="noshow" data-id="${b.id}">No-show</button><button class="sb bad" data-st="cancelled" data-id="${b.id}">Cancel</button>` : `<button class="sb" data-st="confirmed" data-id="${b.id}">Restore booking</button>`}<a class="sb wa" href="${B.wa(b.phone, 'Hi ' + b.parent.split(' ')[0] + ', ')}" target="_blank" rel="noopener">WhatsApp</a></div>
+  <h3 style="margin-top:22px;font-size:18px">Messages for this booking</h3><div class="hist">${hist.length ? hist.map(x => `<div><i class="${x.sent ? 's' : ''}"></i><div><b>${E(x.a.name)}</b><small>${x.sent ? 'Sent ' + when(new Date(x.sent)) : 'Scheduled ' + when(x.due)}</small></div></div>`).join('') : '<div class="note">No messages for this booking.</div>'}</div>`;
+  $('#dr').classList.add('on'); $('#dr').dataset.id = id;
+}
+
+function renderAll() { B.autoSend(); today(); bookings(); follow(); settings(); if ($('#dr').classList.contains('on')) drawer($('#dr').dataset.id); }
+
+/* events */
+$('#fx').innerHTML = '<option value="">All experiences</option>' + B.EXP.map(e => `<option value="${e.id}">${E(e.name)}</option>`).join('');
+['#q', '#fx', '#fs', '#fr'].forEach(s => $(s).addEventListener('input', bookings));
+document.addEventListener('click', ev => {
+  const t = ev.target;
+  const st = t.closest('[data-st]'); if (st) { ev.stopPropagation(); const b = S().bookings.find(x => x.id === st.dataset.id); b.status = st.dataset.st; B.save(); toast(ST[b.status] + ': ' + b.parent); return; }
+  const sd = t.closest('[data-send]'); if (sd) { const [id, k] = sd.dataset.send.split('|'); const b = S().bookings.find(x => x.id === id); b.sent[k] = new Date().toISOString(); setTimeout(() => { B.save(); toast('Marked as sent'); }, 300); return; }
+  if (t.closest('.bk a,.msg a')) return;
+  const op = t.closest('[data-open]'); if (op) return drawer(op.dataset.open);
+  const mv = t.closest('[data-move]'); if (mv) { $('#dr').classList.remove('on'); return B.open({ edit: S().bookings.find(x => x.id === mv.dataset.move) }); }
+  if (t.closest('[data-new]')) return B.open();
+  if (t === $('#dr') || t.closest('[data-x]')) $('#dr').classList.remove('on');
+  const md = t.closest('[data-mode]'); if (md) { S().settings.mode = md.dataset.mode; B.save(); }
+  const uc = t.closest('[data-unclose]'); if (uc) { const s = S().settings; s.closed = s.closed.filter(k => k !== uc.dataset.unclose); B.save(); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#dr').classList.remove('on'); });
+document.addEventListener('change', ev => {
+  const t = ev.target, s = S().settings;
+  if (t.dataset.rule) { s.auto[t.dataset.rule].on = t.checked; B.save(); toast(t.checked ? 'Rule on' : 'Rule off'); }
+  if (t.dataset.wd) { const d = +t.dataset.wd; s.open = t.checked ? [...new Set([...s.open, d])] : s.open.filter(x => x !== d); B.save(); }
+  if (t.dataset.cap) { const v = Math.max(1, Math.min(30, +t.value || 1)); s.caps[t.dataset.cap] = v; B.save(); toast('Spots updated'); }
+  if (t.id === 'rv' || t.id === 'lk') { s[t.id === 'rv' ? 'review' : 'link'] = t.value.trim(); B.save(); toast('Saved'); }
+});
+let tplT; document.addEventListener('input', ev => { const t = ev.target; if (!t.dataset.tpl) return; const s = S(); s.settings.auto[t.dataset.tpl].t = t.value; const sample = s.bookings.find(b => b.guests.length > 1) || s.bookings[0]; $(`[data-pv="${t.dataset.tpl}"]`).textContent = B.fill(t.value, sample); clearTimeout(tplT); tplT = setTimeout(() => { try { localStorage.setItem('dipity-demo-v2', JSON.stringify(s)); } catch (e) { } }, 400); });
+$('#cdAdd').onclick = () => { const v = $('#cd').value; if (!v) return toast('Pick a date first'); const s = S().settings; if (!s.closed.includes(v)) s.closed.push(v); B.save(); toast('Closed ' + B.longDay(v)); };
+$('#reset').onclick = () => { B.reset(); toast('Sample data reset'); };
+$('#copy').onclick = async () => { try { await navigator.clipboard.writeText($('#snip').textContent); toast('Code copied'); } catch (e) { toast('Select the code and copy it'); } };
+$('#theme').onclick = () => { const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); const nx = cur === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = nx; try { localStorage.setItem('dipity-theme', nx); } catch (e) { } };
+const tick = () => { const n = now(); $('#clock').textContent = B.DAYS[n.getDay()] + ' ' + n.getDate() + ' ' + B.MON[n.getMonth()] + ' · ' + String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0'); };
+addEventListener('dipity:change', renderAll);
+setInterval(() => { tick(); if (B.autoSend()) renderAll(); }, 30000);
+tick(); route(); renderAll();
+}
+</script>
+</body>
+</html>
